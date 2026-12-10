@@ -370,7 +370,7 @@ private fun PastDateDialog(
                 onClick = { state.selectedDateMillis?.let { onPick(utcDate(it)) } },
                 enabled = state.selectedDateMillis != null,
             ) {
-                Text("Done", color = palette.ink)
+                Text("Done", color = palette.primary)
             }
         },
         modifier = modifier,

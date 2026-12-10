@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,11 +38,17 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -510,7 +519,7 @@ internal fun FixDoseSheet(
                             .heightIn(min = 58.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .background(if (on) palette.surface else palette.well)
-                            .border(2.dp, if (on) palette.ink else palette.well, RoundedCornerShape(18.dp))
+                            .border(2.dp, if (on) palette.primary else palette.well, RoundedCornerShape(18.dp))
                             .selectable(selected = on, role = Role.RadioButton) { choice = option }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -574,7 +583,175 @@ internal fun FixDoseSheet(
 }
 
 private val REASONS = listOf("Headache", "Pain", "Fever", "Other")
+
+/** Whether a refill adds a new pack to what's left, or sets the count someone made by hand. */
+private enum class RefillMode(
+    val label: String,
+) {
+    ADD("Add a new pack"),
+    SET("Set the count"),
+}
+
+/**
+ * Asks how many were bought, because that's the number on the box, and shows what that comes to before anything is
+ * saved. The common pack sizes are one tap away, and the last pack's size comes first.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RefillSheet(
+    app: RexiApp,
+    medId: Long,
+    onDismiss: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val medicine by remember(medId) { app.repository.dao.watchMedicine(medId) }.collectAsStateWithLifecycle(null)
+    var mode by rememberSaveable { mutableStateOf(RefillMode.ADD) }
+    var text by rememberSaveable { mutableStateOf<String?>(null) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = state,
+        containerColor = palette.surface,
+        dragHandle = { Handle() },
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+    ) {
+        val m = medicine?.medicine ?: return@ModalBottomSheet
+        val have = m.supplyCount
+        val start = if (mode == RefillMode.ADD) m.supplyFull else have
+        val shown = text ?: numberText(start)
+        val value = parseNumber(shown)
+        val after = if (mode == RefillMode.ADD) value?.let { have + it } else value
+        val ready = value != null && (if (mode == RefillMode.ADD) value > 0 else value >= 0)
+
+        fun set(number: Double) {
+            text = Format.number(number.coerceIn(0.0, MAX_SUPPLY))
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp)
+                .navigationBarsPadding()
+                .imePadding(),
+        ) {
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MedIcon(m.kind, m.color1, m.color2, size = 50.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        m.title,
+                        style = Type.title.copy(fontSize = Type.title.fontSize * 0.93f),
+                        color = palette.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        listOf(m.strengthText, m.kindName.lowercase()).filter { it.isNotBlank() }.joinToString(" "),
+                        style = Type.text,
+                        color = palette.muted,
+                    )
+                }
+                IconCircleButton(RexiIcons.Close, "Close", { close(scope, state, onDismiss) }, background = palette.well)
+            }
+            Spacer(Modifier.height(18.dp))
+            Segmented(
+                options = RefillMode.entries.map { it.label },
+                selected = mode.ordinal,
+                onSelect = {
+                    mode = RefillMode.entries[it]
+                    text = null
+                },
+                container = palette.well,
+            )
+            Spacer(Modifier.height(20.dp))
+            Text(
+                if (mode == RefillMode.ADD) "How many did you get?" else "How many do you have now?",
+                style = Type.heading,
+                color = palette.ink,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(palette.well)
+                    .padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconCircleButton(RexiIcons.Minus, "One fewer", { set((value ?: start) - 1) }, size = 52.dp)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    BasicTextField(
+                        value = shown,
+                        onValueChange = { text = it },
+                        singleLine = true,
+                        textStyle =
+                            Type.display.copy(
+                                fontSize = Type.display.fontSize * 1.4f,
+                                fontWeight = Type.title.fontWeight,
+                                color = palette.ink,
+                                textAlign = TextAlign.Center,
+                            ),
+                        cursorBrush = SolidColor(palette.primary),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Number of ${m.unitWord()}" },
+                    )
+                    Text(m.unitWord(value ?: 2.0), style = Type.text, color = palette.muted)
+                }
+                IconCircleButton(RexiIcons.Plus, "One more", { set((value ?: start) + 1) }, size = 52.dp)
+            }
+            if (mode == RefillMode.ADD) {
+                Spacer(Modifier.height(12.dp))
+                val sizes = (PACK_SIZES + m.supplyFull).filter { it > 0 }.distinct().sorted()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    sizes.forEach { size ->
+                        Chip(Format.number(size), value == size, { set(size) }, bordered = true, height = 40.dp)
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = ButtonGap) {
+                    StatTile(label = "Left now", value = Format.number(have), detail = m.unitWord(have), modifier = Modifier.weight(1f))
+                    StatTile(
+                        label = "After this",
+                        value = after?.let(Format::number) ?: "?",
+                        detail = m.unitWord(after ?: 2.0),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else {
+                Spacer(Modifier.height(10.dp))
+                Text("For when you've counted what you have.", style = Type.small, color = palette.muted)
+            }
+            Spacer(Modifier.height(20.dp))
+            PrimaryButton(
+                when {
+                    !ready -> "Enter a number"
+                    mode == RefillMode.ADD -> "Add ${m.amount(value)}"
+                    else -> "Save ${m.amount(value)}"
+                },
+                {
+                    if (value == null || !ready) return@PrimaryButton
+                    scope.launch {
+                        if (mode == RefillMode.ADD) app.repository.addSupply(medId, value) else app.repository.setSupply(medId, value)
+                        close(scope, state, onDismiss)
+                    }
+                },
+                enabled = ready,
+                icon = RexiIcons.Check.takeIf { ready },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
 private const val DAY_MS = 86_400_000L
 private const val FIVE_MIN_MS = 5 * 60_000L
 private const val NOON_MINUTES = 12 * 60
 private const val MAX_AMOUNT = 20.0
+private const val MAX_SUPPLY = 9_999.0
+
+/** The pack sizes pharmacies hand out most, as one-tap choices. */
+private val PACK_SIZES = listOf(10.0, 14.0, 28.0, 30.0, 60.0, 90.0)

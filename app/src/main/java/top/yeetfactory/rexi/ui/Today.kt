@@ -727,7 +727,7 @@ internal fun SnackHost(
             Text(current.text, style = Type.text, color = palette.onPrimary, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             val undo = current.undo
             if (undo != null) {
-                TextAction("Undo", { onUndo(undo) }, color = palette.onPrimaryAction)
+                TextAction("Undo", { onUndo(undo) }, color = palette.onPrimary)
             }
         }
     }

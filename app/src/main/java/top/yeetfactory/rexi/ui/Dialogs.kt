@@ -33,13 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import top.yeetfactory.rexi.core.Format
 
 @Composable
 private fun DialogButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = LocalPalette.current.ink,
+    color: Color = LocalPalette.current.primary,
     enabled: Boolean = true,
 ) {
     TextButton(onClick = onClick, modifier = modifier, enabled = enabled) {
@@ -116,7 +117,7 @@ internal fun <T> ChoiceDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(label, style = Type.body, color = palette.ink, modifier = Modifier.weight(1f))
-                        if (on) Icon(RexiIcons.Check, contentDescription = null, tint = palette.ink, modifier = Modifier.size(20.dp))
+                        if (on) Icon(RexiIcons.Check, contentDescription = null, tint = palette.primary, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -135,17 +136,8 @@ internal fun NumberDialog(
     onDismiss: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    var text by rememberSaveable {
-        mutableStateOf(
-            if (initial > 0) {
-                top.yeetfactory.rexi.core.Format
-                    .number(initial)
-            } else {
-                ""
-            },
-        )
-    }
-    val value = text.replace(',', '.').replace("½", ".5").toDoubleOrNull()
+    var text by rememberSaveable { mutableStateOf(numberText(initial)) }
+    val value = parseNumber(text)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
@@ -176,6 +168,10 @@ internal fun NumberDialog(
         dismissButton = { DialogButton("Cancel", onDismiss, color = palette.muted) },
     )
 }
+
+internal fun numberText(value: Double): String = if (value > 0) Format.number(value) else ""
+
+internal fun parseNumber(text: String): Double? = text.replace(',', '.').replace("½", ".5").toDoubleOrNull()
 
 /** Free text, such as notes on a medicine. */
 @Composable
@@ -224,7 +220,7 @@ internal fun ConfirmDialog(
         containerColor = palette.surface,
         title = { Text(title, style = Type.heading, color = palette.ink) },
         text = { Text(text, style = Type.text, color = palette.muted) },
-        confirmButton = { DialogButton(confirm, onConfirm, color = if (danger) palette.alert else palette.ink) },
+        confirmButton = { DialogButton(confirm, onConfirm, color = if (danger) palette.alert else palette.primary) },
         dismissButton = { DialogButton("Cancel", onDismiss, color = palette.muted) },
     )
 }

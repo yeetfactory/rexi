@@ -21,7 +21,7 @@ import top.yeetfactory.rexi.core.MedKind
 import androidx.compose.foundation.Canvas as ComposeCanvas
 
 /**
- * The twelve medicine drawings. They're drawn with Android's own canvas on a 40 point grid, so the app,
+ * The thirteen medicine drawings. They're drawn with Android's own canvas on a 40 point grid, so the app,
  * the notifications and the home screen widgets all show exactly the same thing.
  */
 object MedArt {
@@ -128,6 +128,11 @@ object MedArt {
                         rr(6f, 13f, 34f, 27f, 7f, c1, edge1)
                         line(20f, 15.5f, 20f, 24.5f, edge1)
                     }
+                }
+
+                MedKind.ROUND -> {
+                    oval(9f, 9f, 31f, 31f, c1, edge1)
+                    withRotation(-25f, 20f, 20f) { line(20f, 12.5f, 20f, 27.5f, edge1) }
                 }
 
                 MedKind.OVAL -> {

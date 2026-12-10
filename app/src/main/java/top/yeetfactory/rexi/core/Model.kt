@@ -51,9 +51,12 @@ enum class DayPart(
 /** How a medicine looks, from a fixed set of drawings. OTHER covers everything else, with a name the person types. */
 enum class MedKind(
     val label: String,
+    /** The shorter name on the type picker's tiles, where the drawing already shows the shape. */
+    val chip: String = label,
 ) {
     TABLET("Tablet"),
-    OVAL("Oval tablet"),
+    ROUND("Round tablet", chip = "Round"),
+    OVAL("Oval tablet", chip = "Oval"),
     CAPSULE("Capsule"),
     SOFTGEL("Softgel"),
     LIQUID("Liquid"),
@@ -70,7 +73,7 @@ enum class MedKind(
     val defaultUnit: DoseUnit
         get() =
             when (this) {
-                TABLET, OVAL -> DoseUnit.TABLET
+                TABLET, ROUND, OVAL -> DoseUnit.TABLET
                 CAPSULE, SOFTGEL -> DoseUnit.CAPSULE
                 LIQUID -> DoseUnit.ML
                 DROPS -> DoseUnit.DROP

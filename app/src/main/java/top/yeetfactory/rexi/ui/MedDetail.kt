@@ -177,16 +177,7 @@ internal fun MedDetailScreen(
                     onDismiss = { refilling = false },
                 )
             } else {
-                NumberDialog(
-                    title = "How many do you have now?",
-                    initial = if (m.supplyFull > 0) m.supplyFull else m.supplyCount,
-                    unit = m.unitWord(),
-                    onSave = { count ->
-                        scope.launch { app.repository.refill(med.id, count) }
-                        refilling = false
-                    },
-                    onDismiss = { refilling = false },
-                )
+                RefillSheet(app, med.id, onDismiss = { refilling = false })
             }
         }
         if (editingNotes) {
@@ -375,7 +366,7 @@ private fun SupplySection(
                             .fillMaxWidth(fraction)
                             .height(8.dp)
                             .clip(CircleShape)
-                            .background(if (info.low) palette.alert else palette.ink),
+                            .background(if (info.low) palette.alert else palette.primary),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -486,7 +477,7 @@ internal fun HistoryCell(
         when (state) {
             CellState.TAKEN -> base.background(tint.strong)
             CellState.MISSED -> base.background(palette.surface).border(2.dp, palette.alert, shape)
-            CellState.DUE -> base.background(palette.surface).border(2.dp, palette.ink, shape)
+            CellState.DUE -> base.background(palette.surface).border(2.dp, palette.primary, shape)
             CellState.LATER -> base.background(palette.surface).border(1.5.dp, palette.faint, shape)
             CellState.NONE -> base.background(palette.well)
         }

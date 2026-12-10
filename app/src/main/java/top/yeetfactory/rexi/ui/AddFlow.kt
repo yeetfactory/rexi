@@ -683,15 +683,17 @@ private fun ColumnScope.LookStep(
                         .height(70.dp)
                         .clip(RoundedCornerShape(18.dp))
                         .background(palette.surface)
-                        .border(2.dp, if (on) palette.ink else palette.surface, RoundedCornerShape(18.dp))
+                        .border(2.dp, if (on) palette.primary else palette.surface, RoundedCornerShape(18.dp))
                         .selectable(selected = on, role = Role.RadioButton) { onChange(draft.withKind(kind)) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     MedIcon(kind, draft.color1, draft.color2, size = 32.dp)
-                    Text(kind.label, style = Type.micro.copy(fontWeight = Type.label.fontWeight), color = palette.ink, maxLines = 1)
+                    Text(kind.chip, style = Type.micro.copy(fontWeight = Type.label.fontWeight), color = palette.ink, maxLines = 1)
                 }
             }
+            // A short last row keeps the grid's cell width instead of stretching its tiles across.
+            repeat(KINDS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -725,7 +727,7 @@ private fun ColumnScope.LookStep(
             Box(
                 Modifier
                     .size(46.dp)
-                    .border(2.dp, if (on) palette.ink else palette.ground, RoundedCornerShape(16.dp))
+                    .border(2.dp, if (on) palette.primary else palette.ground, RoundedCornerShape(16.dp))
                     .padding(4.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
