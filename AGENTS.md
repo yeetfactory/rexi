@@ -40,7 +40,7 @@ The code is in `app/src/main/java/top/yeetfactory/rexi/`.
 - `data/` holds the Room database and its queries (`Database.kt`), the entities (`Model.kt`), `Repository`, which keeps the supply count in step with every dose, `SettingsStore`, and `Backup`.
 - `remind/` holds the reminder engine. `Reminders` works out every alarm again from the database each time. `DoseActions` is the one way to take, skip or snooze, used by the app, notifications, the full screen reminder and the widget. `Notifier` builds the notifications and `RexiReceiver` handles alarms, notification buttons, boot and time zone changes. `ReminderActivity` is the full screen reminder.
 - `widget/` holds the two Glance widgets. `report/` makes the PDF report for a doctor.
-- `ui/` holds the Compose screens. `Theme.kt` is the palette (light and dark, with a colour set for each part of the day) and the Figtree type scale. `Kit.kt` holds the shared parts, `RexiIcons.kt` the line icons and `MedArt.kt` the twelve medicine drawings, which use Android's canvas so widgets and notifications draw the same thing.
+- `ui/` holds the Compose screens. `Theme.kt` is the palette (light and dark, with a colour set for each part of the day) and the Figtree type scale. `Kit.kt` holds the shared parts, `RexiIcons.kt` the line icons and `MedArt.kt` the thirteen medicine drawings, which use Android's canvas so widgets and notifications draw the same thing.
 - `MainActivity.kt` holds navigation, deep links from notifications, onboarding and the app lock.
 - `app/src/debug/` holds the sample data receiver. It never ships in a release build.
 
@@ -48,7 +48,7 @@ The code is in `app/src/main/java/top/yeetfactory/rexi/`.
 
 - **No internet.** The app never gets the INTERNET permission, directly or through a library. The manifest strips it, and `ManifestTest` fails if it comes back. Don't add analytics, crash reporting, or anything else that sends data.
 - **Data stays on the phone.** Android backup and device transfer stay off. The app's own backup is a file the person saves where they choose.
-- **Any kind of medicine.** Nothing may assume a pill. A dose is an amount of a `DoseUnit`, the drawing is one of the twelve `MedKind`s with `OTHER` for everything else, and supply is either counted or timed.
+- **Any kind of medicine.** Nothing may assume a pill. A dose is an amount of a `DoseUnit`, the drawing is one of the thirteen `MedKind`s with `OTHER` for everything else, and supply is either counted or timed.
 - **An answer always wins.** The app only marks a dose missed if nobody answered it. Never overwrite a taken or skipped dose.
 - **The record doesn't rewrite itself.** Doses due before a schedule took effect (`Medicine.scheduleFrom`) never count, so adding or changing a medicine can't create misses in the past.
 - **Times are the phone's.** Reminders follow the local clock, so they move with a time zone change, and times show in the phone's 12 or 24 hour format. Never hard-code either.
@@ -69,7 +69,7 @@ Room exports each schema version to `app/schemas/`. Version 1 hasn't shipped, so
 - Logic in `core/` gets a JVM test. Database code gets a Robolectric test with an in-memory database. Robolectric tests use a plain `Application`, so Rexi's own startup work doesn't run under them.
 - Test names are sentences in backticks, such as `` `an answer always wins over the clock` ``.
 - On an emulator, load the sample data, then grant the reminder permissions with `adb shell pm grant top.yeetfactory.rexi android.permission.POST_NOTIFICATIONS` and `adb shell appops set top.yeetfactory.rexi SCHEDULE_EXACT_ALARM allow`.
-- The README screenshots in `docs/screenshots/` come from the sample data, never from someone's real medicines, because those are health records. Take them with the status bar in Android's demo mode, showing 9:41 and a full battery. Each screen is 720 px wide with rounded corners. The banner is 1600 px wide, with three phones on Rexi's mint (`#BFE9DE`). Every screenshot has a dark version named with `-dark`, such as `today-dark.png`, and the dark banner sits on a deep mint (`#1A322C`). Take both from the same sample data, so they match. Retake them when a screen they show changes.
+- The README screenshots in `docs/screenshots/` come from the sample data, never from someone's real medicines, because those are health records. Take them with the status bar in Android's demo mode, showing 9:41 and a full battery. Each screen is 720 px wide with rounded corners. The banner is 1600 px wide, with three phones on a soft coral (`#FFD9CA`), from the icon's orange. Every screenshot has a dark version named with `-dark`, such as `today-dark.png`, and the dark banner sits on a deep ember (`#2E1710`). Take both from the same sample data, so they match. Retake them when a screen they show changes.
 
 ## Code style
 

@@ -130,6 +130,25 @@ class RepositoryTest {
             assertEquals(10.0, count(id), 0.0)
         }
 
+    @Test fun `a refill adds the new pack to what's left and remembers the pack's size`() =
+        runTest {
+            val id = tablets(8.0)
+            repository.take(id, day, DayPart.MORNING, 1_000, 1.0)
+            repository.addSupply(id, 30.0)
+            val medicine = db.dao().medicine(id)!!.medicine
+            assertEquals(37.0, medicine.supplyCount, 0.0)
+            assertEquals(30.0, medicine.supplyFull, 0.0)
+        }
+
+    @Test fun `setting the exact count replaces it and keeps the pack's size`() =
+        runTest {
+            val id = tablets(30.0)
+            repository.setSupply(id, 12.0)
+            val medicine = db.dao().medicine(id)!!.medicine
+            assertEquals(12.0, medicine.supplyCount, 0.0)
+            assertEquals(30.0, medicine.supplyFull, 0.0)
+        }
+
     @Test fun `a spray tracked by time keeps no count`() =
         runTest {
             val id =

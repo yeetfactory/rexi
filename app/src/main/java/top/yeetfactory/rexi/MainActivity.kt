@@ -485,7 +485,7 @@ private fun NavBar(
                         )
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(entry.label, style = tabLabel(), color = if (on) palette.ink else palette.muted, maxLines = 1)
+                    Text(entry.label, style = tabLabel(), color = if (on) palette.primary else palette.muted, maxLines = 1)
                 }
             }
         }

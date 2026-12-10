@@ -11,6 +11,7 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.net.toUri
 import top.yeetfactory.rexi.MainActivity
 import top.yeetfactory.rexi.R
@@ -22,6 +23,7 @@ import top.yeetfactory.rexi.core.Format
 import top.yeetfactory.rexi.core.SupplyInfo
 import top.yeetfactory.rexi.core.SupplyMode
 import top.yeetfactory.rexi.data.MedicineWithSlots
+import top.yeetfactory.rexi.ui.LightPalette
 import top.yeetfactory.rexi.ui.MedArt
 import java.time.LocalDate
 import java.time.ZoneId
@@ -100,7 +102,7 @@ class Notifier(
             Notification
                 .Builder(app, if (quiet) CHANNEL_QUIET else CHANNEL_DOSES)
                 .setSmallIcon(R.drawable.ic_stat_rexi)
-                .setColor(INK)
+                .setColor(BRAND)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setWhen(dueAt)
@@ -167,7 +169,7 @@ class Notifier(
             Notification
                 .Builder(app, CHANNEL_MISSED)
                 .setSmallIcon(R.drawable.ic_stat_rexi)
-                .setColor(INK)
+                .setColor(BRAND)
                 .setContentTitle("${part.label(use24)} dose marked as missed")
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
@@ -208,7 +210,7 @@ class Notifier(
             Notification
                 .Builder(app, CHANNEL_REFILLS)
                 .setSmallIcon(R.drawable.ic_stat_rexi)
-                .setColor(INK)
+                .setColor(BRAND)
                 .setContentTitle(if (hideNames) "A medicine is running low" else "${medicine.title} is running low")
                 .setContentText(text)
                 .setCategory(Notification.CATEGORY_REMINDER)
@@ -240,7 +242,7 @@ class Notifier(
             Notification
                 .Builder(app, CHANNEL_AS_NEEDED)
                 .setSmallIcon(R.drawable.ic_stat_rexi)
-                .setColor(INK)
+                .setColor(BRAND)
                 .setContentTitle(if (hideNames) "Fine to take again" else "${medicine.title} is fine to take again")
                 .setContentText("It's been $hours hours since your last dose.")
                 .setCategory(Notification.CATEGORY_REMINDER)
@@ -270,7 +272,7 @@ class Notifier(
         Notification
             .Builder(app, if (quiet) CHANNEL_QUIET else CHANNEL_DOSES)
             .setSmallIcon(R.drawable.ic_stat_rexi)
-            .setColor(INK)
+            .setColor(BRAND)
             .setContentTitle(title)
             .setContentText(text)
             .build()
@@ -312,7 +314,9 @@ class Notifier(
         const val CHANNEL_MISSED = "missed"
         const val CHANNEL_REFILLS = "refills"
         const val CHANNEL_AS_NEEDED = "as_needed"
-        private const val INK = 0xFF12161C.toInt()
+
+        /** Tints the notification's small icon, so it matches the launcher icon's orange. */
+        private val BRAND = LightPalette.primary.toArgb()
         private const val ICON_PX = 128
         private const val REFILL_BASE = 100_000
         private const val AS_NEEDED_BASE = 200_000

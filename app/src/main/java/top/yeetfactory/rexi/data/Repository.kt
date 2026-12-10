@@ -258,10 +258,26 @@ class Repository(
         onChange()
     }
 
-    suspend fun refill(
+    /**
+     * A new pack on top of what's left. The sum is made here, from the stored count, so a dose taken while the
+     * person was typing still counts. The pack's size becomes the full amount, so the next refill offers it again.
+     */
+    suspend fun addSupply(
+        medId: Long,
+        added: Double,
+    ) {
+        db.withTransaction {
+            val medicine = dao.medicine(medId)?.medicine ?: return@withTransaction
+            dao.update(medicine.copy(supplyCount = medicine.supplyCount + added, supplyFull = added, refillSnoozedUntil = 0))
+        }
+        onChange()
+    }
+
+    /** The exact count, for someone who counted what they have. The pack size stays as it was. */
+    suspend fun setSupply(
         medId: Long,
         count: Double,
-    ) = change(medId) { it.copy(supplyCount = count, supplyFull = count, refillSnoozedUntil = 0) }
+    ) = change(medId) { it.copy(supplyCount = count, refillSnoozedUntil = 0) }
 
     suspend fun newPack(medId: Long) = change(medId) { it.copy(packOpenedDay = today().toEpochDay(), refillSnoozedUntil = 0) }
 

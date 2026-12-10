@@ -430,7 +430,7 @@ private fun PartLine(
             }
 
             DoseState.DUE in states -> {
-                Triple(null, "Due now", palette.ink)
+                Triple(null, "Due now", palette.primary)
             }
 
             DoseState.LATER in states -> {

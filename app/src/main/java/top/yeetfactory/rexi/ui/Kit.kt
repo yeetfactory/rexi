@@ -130,13 +130,13 @@ fun SoftButton(
     }
 }
 
-/** A text-only action, such as "I'll do it later". */
+/** A text-only action, such as "I'll do it later". Orange, like a link. */
 @Composable
 fun TextAction(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = LocalPalette.current.ink,
+    color: Color = LocalPalette.current.primary,
 ) {
     Box(
         modifier
@@ -174,7 +174,7 @@ fun IconCircleButton(
     }
 }
 
-/** A choice chip. Selected chips fill with ink. */
+/** A choice chip. Selected chips fill with orange. */
 @Composable
 fun Chip(
     label: String,
@@ -475,7 +475,7 @@ fun Field(
             onValueChange = onValueChange,
             singleLine = singleLine,
             textStyle = textStyle.copy(color = palette.ink),
-            cursorBrush = SolidColor(palette.ink),
+            cursorBrush = SolidColor(palette.primary),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, capitalization = capitalization),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label.ifEmpty { placeholder } },
             decorationBox = { inner ->

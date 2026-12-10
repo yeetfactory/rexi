@@ -432,7 +432,7 @@ private fun TakeButton(
     modifier: GlanceModifier = GlanceModifier,
     onTint: Boolean = false,
 ) {
-    // On Night's navy the ink button disappears, so there it turns light, like the due compartment in the app.
+    // On Night's navy the button turns light, like the due compartment in the app, so it stays the brightest thing.
     val light = onTint && part.part == DayPart.NIGHT
     Box(
         modifier

@@ -55,13 +55,15 @@ data class Palette(
     val ink: Color,
     val muted: Color,
     val faint: Color,
+    /**
+     * Rexi's orange: buttons, selection, switches, links. Deeper than the icon's coral, so white text on it is
+     * still easy to read.
+     */
     val primary: Color,
     val onPrimary: Color,
-    /** The current tab or day. In dark mode a large white pill glares, so it gets a raised grey instead. */
+    /** The current tab or day. In dark mode a large bright pill glares, so it gets a deep orange instead. */
     val selected: Color,
     val onSelected: Color,
-    /** The Undo on a snackbar, which sits on [primary]. */
-    val onPrimaryAction: Color,
     val outline: Color,
     val alert: Color,
     val alertText: Color,
@@ -104,19 +106,20 @@ val LightPalette =
         ink = Color(0xFF12161C),
         muted = Color(0xFF555C66),
         faint = Color(0xFF7A818B),
-        primary = Color(0xFF12161C),
+        primary = Color(0xFFD23F14),
         onPrimary = Color(0xFFFFFFFF),
-        selected = Color(0xFF12161C),
+        selected = Color(0xFFD23F14),
         onSelected = Color(0xFFFFFFFF),
-        onPrimaryAction = Color(0xFFB9C6E4),
         outline = Color(0x3312161C),
-        alert = Color(0xFFB23A14),
-        alertText = Color(0xFF8F2D0E),
-        alertSoft = Color(0xFFFBE3D9),
+        // Raspberry, not orange, so a warning never reads as a button.
+        alert = Color(0xFFC01F4A),
+        alertText = Color(0xFF9E1840),
+        alertSoft = Color(0xFFFCE1E8),
         scrim = Color(0x7312161C),
         morning = Tint(Color(0xFFFBE9B7), Color(0xFF6A4B00), Color(0xFF4A4430), Color(0xFFA97B00), Color(0xFF12161C)),
         afternoon = Tint(Color(0xFFD6E6F5), Color(0xFF1D4A73), Color(0xFF34414F), Color(0xFF2F6FA8), Color(0xFF12161C)),
-        evening = Tint(Color(0xFFF7D9C9), Color(0xFF84391A), Color(0xFF4D3A31), Color(0xFFB2532A), Color(0xFF12161C)),
+        // Dusk violet rather than sunset orange, which belongs to [Palette.primary].
+        evening = Tint(Color(0xFFE7DEF7), Color(0xFF4E2F86), Color(0xFF3F3852), Color(0xFF6A47B0), Color(0xFF12161C)),
         night = Tint(Color(0xFF1F2A44), Color(0xFFB9C6E4), Color(0xFFD5DCEB), Color(0xFF1F2A44), Color(0xFFFFFFFF)),
         nightLater = Tint(Color(0xFFE1E5F0), Color(0xFF1F2A44), Color(0xFF3B4559), Color(0xFF1F2A44), Color(0xFF12161C)),
     )
@@ -136,19 +139,19 @@ val DarkPalette =
         ink = Color(0xFFE9EBEF),
         muted = Color(0xFFA3A9B3),
         faint = Color(0xFF7C828C),
-        primary = Color(0xFFDDE0E6),
+        // Brighter for the dark, with dark text, which reads better on it than white.
+        primary = Color(0xFFFF6A3D),
         onPrimary = Color(0xFF101317),
-        selected = Color(0xFF30353E),
-        onSelected = Color(0xFFE9EBEF),
-        onPrimaryAction = Color(0xFF23407A),
+        selected = Color(0xFF4A2416),
+        onSelected = Color(0xFFFF8A5C),
         outline = Color(0x40E9EBEF),
-        alert = Color(0xFFF08A63),
-        alertText = Color(0xFFF4A584),
-        alertSoft = Color(0xFF36221A),
+        alert = Color(0xFFF2648C),
+        alertText = Color(0xFFF58FAB),
+        alertSoft = Color(0xFF3A1A24),
         scrim = Color(0x99000000),
         morning = Tint(Color(0xFF2F2A1F), Color(0xFFF2CC6B), Color(0xFFCDBFA0), Color(0xFFD4A63A), Color(0xFFF6F1E4)),
         afternoon = Tint(Color(0xFF1C2734), Color(0xFF9DC3EA), Color(0xFFB1C0D1), Color(0xFF5F95CF), Color(0xFFEEF3F8)),
-        evening = Tint(Color(0xFF30241F), Color(0xFFF0AA88), Color(0xFFD2BBAF), Color(0xFFCF7A52), Color(0xFFF8EEEA)),
+        evening = Tint(Color(0xFF2A2338), Color(0xFFC6B1F2), Color(0xFFCBC2DD), Color(0xFF9A80DA), Color(0xFFF1ECFA)),
         night = DarkNight,
         // Already as calm as the other parts, so a later Night needs no change.
         nightLater = DarkNight,
@@ -215,7 +218,6 @@ private fun animatedPalette(target: Palette): Palette {
         onPrimary = fade(target.onPrimary),
         selected = fade(target.selected),
         onSelected = fade(target.onSelected),
-        onPrimaryAction = fade(target.onPrimaryAction),
         outline = fade(target.outline),
         alert = fade(target.alert),
         alertText = fade(target.alertText),
