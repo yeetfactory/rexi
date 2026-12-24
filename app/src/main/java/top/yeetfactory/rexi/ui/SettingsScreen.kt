@@ -295,7 +295,8 @@ internal fun SettingsScreen(
             }
             Spacer(Modifier.height(20.dp))
             Text(
-                "Rexi ${BuildConfig.VERSION_NAME}. Set in Figtree, under the SIL Open Font License.",
+                "Rexi ${BuildConfig.VERSION_NAME}. Open source under the GPL-3.0, at github.com/yeetfactory/rexi. " +
+                    "Set in Figtree, under the SIL Open Font License.",
                 style = Type.label.copy(fontWeight = Type.text.fontWeight),
                 color = palette.faint,
                 modifier = Modifier.padding(start = 8.dp),
