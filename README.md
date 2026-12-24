@@ -81,7 +81,7 @@ Android's own backup and device transfer are turned off for its data. Your backu
 
 ## Install
 
-Rexi isn't available to install yet. It's coming to Google Play, for Android 15 or newer.
+Download the APK from the [latest release](https://github.com/yeetfactory/rexi/releases/latest) and open it on your phone. It needs Android 15 or newer. Play Protect may warn you, because the app isn't from the Play Store.
 
 When you first open it, set the times for your day, and allow the permissions below.
 
@@ -135,6 +135,8 @@ The [Figtree](https://github.com/erikdkennedy/figtree) typeface is used under th
 
 ## Licence
 
-Rexi's code is public, but it isn't open source. You can read it, change it and build it for yourself. You can't use it to make or share an app that competes with Rexi, whether it's free or paid. The full terms are in the [PolyForm Shield License 1.0.0](LICENSE).
+Copyright (C) 2026 yeetfactory.
+
+Rexi is open source, under the [GNU General Public License v3.0](LICENSE). You can use, change and share it. If you share a changed version, share its source code under the same licence.
 
 The licence doesn't cover the Rexi name or logo.

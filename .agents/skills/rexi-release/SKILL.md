@@ -22,7 +22,7 @@ Never read `keystore.properties` or any keystore file. Only check that `keystore
 
 Don't push, open a pull request, push a tag or create a release until the person has seen what will go out and said yes.
 
-Never attach the APK, or any other build, to a GitHub release, and never link to one from the README. Rexi is going to be sold on Google Play, and an APK given away for free keeps working forever.
+Rexi is free and open source. Every release has its signed APK attached, and the README links to the latest release. Only attach the signed release build, never a debug or unsigned one.
 
 ## Prepare
 
@@ -51,19 +51,22 @@ Never attach the APK, or any other build, to a GitHub release, and never link to
 2. Run `./gradlew check`, then `./gradlew :app:assembleRelease`.
 3. The signed APK is `app/build/outputs/apk/release/app-release.apk`. If only `app-release-unsigned.apk` is there, the build wasn't signed: stop. Confirm the signature with `apksigner verify`, from the newest folder in the Android SDK's `build-tools`.
 4. Check that the APK still can't reach the internet: `aapt2 dump permissions` (from the same `build-tools` folder) must not list `android.permission.INTERNET`. If it does, stop: something brought it back, and `ManifestTest` should have caught it.
-5. Copy the APK to `app/build/outputs/apk/release/Rexi-X.Y.Z.apk`. It's for the person's own phone and their testers only.
+5. Copy the APK to `app/build/outputs/apk/release/Rexi-X.Y.Z.apk`. This is the file people download.
 6. Draft the release notes in `app/build/release-notes-X.Y.Z.md`. First read the previous release for format and tone (`gh release view v<previous> --json body --jq .body`), and the commits since it (`git log v<previous>..HEAD`). For the first release, write from the README's "What it does" instead. Write for the people who use the app, not for developers, in short, plain sentences. Never promise medical outcomes. Use these parts, in this order, and leave out any that would be empty:
    - One opening sentence on what this version brings. If the previous version can be upgraded in place, say so, and that medicines and history stay.
    - If any commit since the previous release has a `BREAKING CHANGE:` footer, follow the opening sentence with `## Before you install`, saying plainly what people must do first and what they will lose. Suggest backing up to a file from Settings first.
    - `## Fixed`, `## New` and `## Improved`, each item with a bold lead-in where that helps.
+   - `## Install`: name the APK, say it needs Android 15 or newer, and that Play Protect may warn because it isn't from the Play Store.
    - `## Known limits`: carry over the previous list, or start from the README's "Limits", and update anything this release changes. Keep the line that links to the disclaimer.
+   - `## Verify`: the APK's SHA-256, from `shasum -a 256`.
 7. Show the notes. Once the person agrees:
 
    ```sh
    git tag -a vX.Y.Z -m "Rexi X.Y.Z"
    git push origin vX.Y.Z
    gh release create vX.Y.Z --verify-tag --draft --title "Rexi X.Y.Z" \
-     --notes-file app/build/release-notes-X.Y.Z.md
+     --notes-file app/build/release-notes-X.Y.Z.md \
+     app/build/outputs/apk/release/Rexi-X.Y.Z.apk
    ```
 
-8. Give the link to the draft release, which the person publishes, and the path to the APK.
+8. Check that the draft has the APK attached, then give its link to the person, who publishes it.
